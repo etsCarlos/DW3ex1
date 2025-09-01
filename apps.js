@@ -72,4 +72,40 @@ app.post('/api/salasdeaula', async (req, res) => {
         res.status(500).send('Erro interno do servidor');
     }
 });
+app.put('/api/salasdeaula/:id', async (req, res) => {
+    const { id } = req.params;
+    const { descricao, localizacao, capacidade } = req.body;
 
+    try {
+        const query = 'UPDATE salasdeaula SET descricao = $1, localizacao = $2, capacidade = $3 WHERE salasdeaulaid = $4 RETURNING *';
+        const result = await pool.query(query, [descricao, localizacao, capacidade, id]);
+
+        if (result.rows.length === 0) {
+            return res.status(404).send('Sala de aula não encontrada');
+        }
+
+        res.status(200).json(result.rows[0]);
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Erro interno do servidor');
+    }
+})
+app.delete('/api/salasdeaula/:id', async (req, res) => {
+    const { id } = req.params;
+
+    try {
+        const query = 'UPDATE salasdeaula SET removido = true WHERE salasdeaulaid = $1 RETURNING *';
+        const result = await pool.query(query, [id]);
+
+         if (result.rows.length === 0) {
+            return res.status(404).send('Sala de aula não encontrada');
+        }
+
+        res.status(200).json({ message: 'Sala de aula removida com sucesso' });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Erro interno do servidor');
+    }
+});
